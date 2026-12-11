@@ -1,0 +1,7 @@
+<resources>
+    <string name="nox_wordmark" translatable="false">NOX</string>
+    <string name="nox_vpn" translatable="false">VPN</string>
+    <string name="preview_control_connect">Подключить</string>
+    <string name="preview_control_disconnect">Отключить</string>
+    <string name="preview_control_long_label">Отменить подключение</string>
+</resources>

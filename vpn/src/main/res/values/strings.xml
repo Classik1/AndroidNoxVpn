@@ -1,0 +1,15 @@
+<resources>
+    <string name="vpn_app_name" translatable="false">NOX VPN</string>
+    <string name="vpn_channel_name">VPN-подключение</string>
+    <string name="vpn_notification_connecting">Подключение · %1$s</string>
+    <string name="vpn_notification_core">NOX VPN · %1$s</string>
+    <string name="vpn_notification_fallback">Первое ядро не ответило. Пробуем %1$s…</string>
+    <string name="vpn_notification_checking">Проверяем подключение…</string>
+    <string name="vpn_notification_connected">NOX VPN · подключено</string>
+    <string name="vpn_notification_details">%1$s · %2$s</string>
+    <string name="vpn_disconnect">Отключить</string>
+    <string name="vpn_profile_default">Личный профиль</string>
+    <string name="vpn_session_xray" translatable="false">NOX VPN / Xray</string>
+    <string name="vpn_core_hiddify" translatable="false">Hiddify</string>
+    <string name="vpn_core_xray" translatable="false">Xray</string>
+</resources>

@@ -1,0 +1,37 @@
+Android arm64-v8a and x86_64 native executables
+============================================
+
+Xray v26.11.9 (unmodified executable "xray", packaged as libxray.so)
+Source: https://github.com/XTLS/Xray-core/tree/v26.11.9
+License: Mozilla Public License 2.0 (Xray-MPL-2.0.txt)
+Downloads:
+https://github.com/XTLS/Xray-core/releases/download/v26.11.9/Xray-android-arm64-v8a.zip
+https://github.com/XTLS/Xray-core/releases/download/v26.11.9/Xray-android-amd64.zip
+Both ZIP SHA-256 digests were checked against GitHub's release asset metadata.
+
+BadVPN tun2socks (unmodified libtun2socks.so from v2rayNG 1.9.46)
+Distribution: https://github.com/2dust/v2rayNG/releases/tag/1.9.46
+Source referenced by that release:
+https://github.com/XTLS/badvpn/tree/e68480088a48c8930d29f54e30e9d6deaaf32c47
+https://github.com/shadowsocks/libancillary
+BadVPN license: BSD-3-Clause (BadVPN-BSD.txt)
+No Java code, JNI Xray library, or other v2rayNG components were imported.
+Downloads:
+https://github.com/2dust/v2rayNG/releases/download/1.9.46/v2rayNG_1.9.46_arm64-v8a.apk
+https://github.com/2dust/v2rayNG/releases/download/1.9.46/v2rayNG_1.9.46_x86_64.apk
+GitHub does not publish SHA-256 digests for these old APK assets.
+Locally recorded APK SHA-256 (not an independent signature verification):
+arm64-v8a: 249c6d95d1377992520b07c640c35d2844404645238a2ba6e1206e3b65fcfe9d
+x86_64: 92b001f10ffc993ac5232fe24ad2eee93e3188a5ceb561ff48372a24e5a7e1fd
+
+Packaged executable SHA-256:
+arm64-v8a/libxray.so: dbfe83c136ebb58635f5ad4e21d1df077473aa6fc4bfa1b7ee193516d0af8255
+arm64-v8a/libtun2socks.so: 0a4f55221fce660527afbcc07ff93a34f4df61b903967595a92a48ada13e21a4
+x86_64/libxray.so: 63ba44d391e1bfd4061fad9584ed171671b5928b91128001bf4921e8cb9b46aa
+x86_64/libtun2socks.so: 2a11c3e5599a4c84ede48adf483ae0aa6219448f893e5198de39c9460d0177f2
+
+No PingVPN binaries or modified Go wrappers are redistributed.
+NOX VPN ships arm64-v8a and x86_64 only; both cores are included on both ABIs.
+Reinstall/verify: powershell -ExecutionPolicy Bypass -File tools/prepare-vpn-native.ps1
+Gradle verifies the packaged executable hashes before every build.
+See README.md for automatic fallback behavior and format compatibility.

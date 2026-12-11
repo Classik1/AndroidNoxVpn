@@ -1,0 +1,168 @@
+<resources>
+    <string name="nav_vpn">VPN</string>
+    <string name="nav_settings">Настройки</string>
+    <string name="screen_settings">Настройки</string>
+    <string name="status_idle">Отключено</string>
+    <string name="status_connected">Подключено</string>
+    <string name="status_connecting">Подключение</string>
+    <string name="status_stopping">Отключение</string>
+    <string name="status_error">Не подключилось</string>
+    <string name="connection_ready">%1$s · профиль готов к подключению</string>
+    <string name="connection_stopping">Закрываем туннель</string>
+    <string name="connection_retry">Можно повторить подключение</string>
+    <string name="core_priority" translatable="false">%1$02d</string>
+    <string name="theme_system_detail">Как на устройстве</string>
+    <string name="theme_light_detail">Бумага / киноварь</string>
+    <string name="theme_dark_detail">Оникс / оранжевый</string>
+    <string name="theme_midnight_detail">Индиго / лёд</string>
+    <string name="control_connect">Подключить</string>
+    <string name="control_disconnect">Отключить</string>
+    <string name="control_cancel">Отменить</string>
+    <string name="control_add">Добавить конфиг</string>
+    <string name="control_stopping">Отключение…</string>
+    <string name="connection_local">Конфигурация на устройстве</string>
+    <string name="connection_checking">Проверяем соединение · %1$s</string>
+    <string name="connection_fallback">Пробуем второе ядро · %1$s</string>
+    <string name="connection_duration">%1$s · %2$s</string>
+    <string name="session_timer" translatable="false">%1$02d:%2$02d:%3$02d</string>
+    <string name="section_profile">Профиль</string>
+    <string name="profile_default">Личный профиль</string>
+    <string name="profile_none">Нет профиля</string>
+    <string name="profile_import_hint">Импортируйте конфиг сервера</string>
+    <string name="profile_open">Открыть профили</string>
+    <string name="import_clipboard">Импортировать из буфера</string>
+    <string name="import_loading">Импорт…</string>
+    <string name="section_core">Ядро</string>
+    <string name="core_auto">Авто</string>
+    <string name="core_format">По формату конфига</string>
+    <string name="core_hiddify" translatable="false">Hiddify</string>
+    <string name="core_xray" translatable="false">Xray</string>
+    <string name="core_primary">Основное</string>
+    <string name="core_fallback">Резервное</string>
+    <string name="core_active">Активно</string>
+    <string name="core_checking">Проверка…</string>
+    <string name="core_failed">Не подключилось</string>
+    <string name="error_unreachable">Оба доступных ядра проверены. Проверьте конфиг, сервер и сеть.</string>
+    <string name="error_single_core">Ядро не смогло подключиться. Проверьте конфиг и сеть.</string>
+    <string name="error_core_stopped">VPN-движок остановлен. Подключитесь снова.</string>
+    <string name="error_invalid_config">Не удалось запустить конфиг.</string>
+    <string name="profiles_title">Профили</string>
+    <string name="profiles_locked">Отключите VPN, чтобы изменить профиль</string>
+    <string name="profiles_local">Сохранены на этом устройстве</string>
+    <string name="profiles_empty">Нет добавленных профилей</string>
+    <string name="profile_delete_description">Удалить %1$s</string>
+    <string name="profile_delete_title">Удалить профиль?</string>
+    <string name="action_cancel">Отмена</string>
+    <string name="action_delete">Удалить</string>
+    <string name="action_close">Закрыть</string>
+    <string name="section_appearance">Оформление</string>
+    <string name="theme_system">Системная</string>
+    <string name="theme_light">Светлая</string>
+    <string name="theme_dark">Тёмная</string>
+    <string name="theme_midnight">Полночь</string>
+    <string name="theme_accessibility">Тема: %1$s</string>
+    <string name="section_connection">Подключение</string>
+    <string name="setting_core_selection">Выбор ядра</string>
+    <string name="setting_core_order" translatable="false">Xray → Hiddify</string>
+    <string name="setting_core_explanation">Второе ядро проверяется, если первое не подключилось. Для JSON — ядро по формату.</string>
+    <string name="section_app">Приложение</string>
+    <string name="about_title">О NOX VPN</string>
+    <string name="app_version" translatable="false">0.4.0</string>
+    <string name="about_body">Версия %1$s\n\nЯдра: Xray 26.11.9 и Hiddify / sing-box.\n\nДля VLESS, Trojan и Shadowsocks сначала проверяется Xray. При неудаче — Hiddify. JSON и Mieru запускаются совместимым ядром.\n\nСерверы загружаются из API по никнейму. Это выбор профиля, а не защищённая авторизация. Импорт из буфера тоже доступен.\n\nКлюч сеанса и конфиги зашифрованы Android Keystore. Буфер читается только по нажатию. Аналитики нет.\n\nVPN не гарантирует анонимность. Оператор сервера видит проходящий через него трафик.\n\nЛицензии Xray и tun2socks включены в assets/licenses/vpn; источники указаны в README проекта.</string>
+    <string name="message_imported">Профиль импортирован</string>
+    <string name="message_storage_failed">Не удалось открыть хранилище профилей</string>
+    <string name="message_select_failed">Не удалось выбрать профиль</string>
+    <string name="message_delete_failed">Не удалось удалить профиль</string>
+    <string name="message_launch_denied">Android не разрешил запуск VPN</string>
+    <string name="message_permission_denied">Для подключения нужно разрешение Android на VPN</string>
+    <string name="message_clipboard_empty">Буфер обмена пуст</string>
+    <string name="message_config_large">Конфиг слишком большой (максимум 512 КБ)</string>
+    <string name="message_profile_limit">Можно сохранить до 50 профилей</string>
+    <string name="message_config_invalid">Не удалось прочитать конфиг. Проверьте формат</string>
+    <string name="message_config_unsupported">Нужна VLESS, Trojan, Shadowsocks, Mieru ссылка или sing-box / Xray JSON</string>
+    <string name="preview_profile_name">Личный сервер</string>
+    <string name="core_settings_title">Настройки ядер</string>
+    <string name="core_settings_summary">Mux, XUDP, DNS и параметры туннеля</string>
+    <string name="core_settings_common">Соединение</string>
+    <string name="core_settings_next">Изменения применятся при следующем подключении.</string>
+    <string name="core_settings_active">VPN работает. Новые параметры применятся после переподключения.</string>
+    <string name="core_settings_json">Mux и DNS применяются к ссылкам. Настройки outbounds и DNS внутри импортированного JSON не переписываются. MTU, стек TUN и порядок попыток действуют и для JSON.</string>
+    <string name="setting_fallback">Резервное ядро</string>
+    <string name="setting_fallback_hint">Если Xray не подключится, пробуем Hiddify. Только для совместимых протоколов.</string>
+    <string name="setting_timeout">Таймаут одного ядра</string>
+    <string name="setting_seconds">%1$d с</string>
+    <string name="setting_mtu" translatable="false">MTU</string>
+    <string name="setting_dns">DNS туннеля</string>
+    <string name="dns_google" translatable="false">Google · 8.8.8.8</string>
+    <string name="dns_cloudflare" translatable="false">Cloudflare · 1.1.1.1</string>
+    <string name="dns_quad9" translatable="false">Quad9 · 9.9.9.9</string>
+    <string name="setting_mux">Мультиплексирование</string>
+    <string name="setting_mux_hint">Требует поддержки на сервере. По умолчанию выключено.</string>
+    <string name="setting_xray_concurrency">Потоки TCP Mux</string>
+    <string name="setting_xudp">Параллельность XUDP</string>
+    <string name="setting_xudp_hint">Для VLESS. Не зависит от переключателя TCP Mux; 0 отключает XUDP.</string>
+    <string name="setting_udp443">UDP 443 в XUDP</string>
+    <string name="udp443_reject">Отклонять</string>
+    <string name="udp443_allow">Разрешать</string>
+    <string name="udp443_skip">Без XUDP</string>
+    <string name="setting_xray_safety">TCP Mux применяется к VLESS и Trojan. Для Vision, gRPC и XHTTP он автоматически выключен. Для Shadowsocks настройка TCP Mux не применяется.</string>
+    <string name="setting_multiplex_protocol">Протокол Mux</string>
+    <string name="multiplex_h2mux" translatable="false">h2mux</string>
+    <string name="multiplex_smux" translatable="false">smux</string>
+    <string name="multiplex_yamux" translatable="false">yamux</string>
+    <string name="setting_max_connections">Соединения Mux</string>
+    <string name="setting_padding" translatable="false">Padding</string>
+    <string name="setting_padding_hint">Дополнение пакетов мультиплексора. Нужно совместимое ядро на сервере.</string>
+    <string name="setting_tun_stack">Стек TUN</string>
+    <string name="tun_mixed" translatable="false">Mixed</string>
+    <string name="tun_system" translatable="false">System</string>
+    <string name="tun_gvisor" translatable="false">gVisor</string>
+    <string name="setting_hiddify_safety">Mux применяется к VLESS, Trojan и Shadowsocks, кроме Vision и gRPC. Mieru не изменяется. Режимы QUIC и маршрутизация сохраняются из сгенерированного конфига.</string>
+    <string name="core_no_fallback">Без резерва</string>
+    <string name="action_back">Назад</string>
+    <string name="action_reset">Сбросить настройки ядер</string>
+    <string name="action_reset_short">Сбросить</string>
+    <string name="reset_core_title">Вернуть стандартные параметры?</string>
+    <string name="reset_core_body">Профили и тема останутся. Настройки ядер вернутся к исходным значениям.</string>
+    <string name="nav_servers">Серверы</string>
+    <string name="directory_profile_title">Твой профиль</string>
+    <string name="directory_intro">Введите никнейм, выданный администратором. Приложение загрузит доступные серверы.</string>
+    <string name="directory_nickname">Никнейм</string>
+    <string name="directory_nickname_hint">Латинские буквы, цифры, точка, дефис или _. От 3 до 32 символов.</string>
+    <string name="directory_prefix" translatable="false">@</string>
+    <string name="directory_endpoint">Адрес API</string>
+    <string name="directory_endpoint_hint" translatable="false">https://api.example.com</string>
+    <string name="directory_endpoint_change">Изменить адрес API</string>
+    <string name="directory_open">Загрузить серверы</string>
+    <string name="directory_loading">Загружаем серверы…</string>
+    <string name="directory_local">Продолжить с буфером обмена</string>
+    <string name="directory_privacy">Никнейм — не пароль. Любой, кто его знает, может получить конфигурации этого профиля.</string>
+    <string name="directory_locked">Отключите VPN, чтобы изменить профиль или обновить список.</string>
+    <string name="directory_section">Профиль API</string>
+    <string name="directory_connect_profile">Подключить профиль</string>
+    <string name="directory_change_profile">Сменить профиль</string>
+    <string name="directory_account_name">@%1$s</string>
+    <string name="directory_server_count">Серверов: %1$d</string>
+    <string name="directory_refresh">Обновить серверы</string>
+    <string name="directory_empty">Серверов пока нет</string>
+    <string name="directory_empty_hint">Администратор ещё не добавил конфигурации для этого никнейма.</string>
+    <string name="directory_cached">Показан сохранённый список. Попробуйте обновить.</string>
+    <string name="directory_server_details">%1$s · %2$s</string>
+    <string name="directory_source_api">Выдано через API</string>
+    <string name="directory_forget">Забыть профиль на устройстве</string>
+    <string name="directory_forget_title">Забыть профиль?</string>
+    <string name="directory_forget_body">Серверы API и ключ сеанса будут удалены с устройства. Конфиги из буфера останутся.</string>
+    <string name="directory_error_endpoint_missing">Укажите HTTPS-адрес вашего API.</string>
+    <string name="directory_error_endpoint_invalid">Нужен адрес вида https://api.example.com — без логина, параметров и фрагмента.</string>
+    <string name="directory_error_nickname">Проверьте никнейм: 3–32 символа, латиница, цифры, _, точка или дефис.</string>
+    <string name="directory_error_profile">Профиль не найден или отключён. Уточните никнейм у администратора.</string>
+    <string name="directory_error_session">Сеанс завершён. Введите никнейм снова.</string>
+    <string name="directory_error_rate">Слишком много попыток. Подождите минуту.</string>
+    <string name="directory_error_network">API недоступен. Проверьте сеть и адрес сервера.</string>
+    <string name="directory_error_response">API прислал неподдерживаемый ответ или некорректный конфиг.</string>
+    <string name="directory_error_storage">Не удалось сохранить профиль на устройстве.</string>
+    <string name="preview_server_one">Германия</string>
+    <string name="preview_server_two">Нидерланды</string>
+    <string name="preview_location_one" translatable="false">Frankfurt</string>
+    <string name="preview_location_two" translatable="false">Amsterdam</string>
+</resources>

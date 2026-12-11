@@ -1,0 +1,8 @@
+<resources>
+    <style name="Theme.Nox" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowBackground">#F0EEE6</item>
+        <item name="android:colorAccent">#FF6440</item>
+    </style>
+</resources>
