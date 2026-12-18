@@ -79,6 +79,8 @@ class AppToolsActivity : ComponentActivity() {
                             Text(stringResource(R.string.updates_current, BuildConfig.VERSION_NAME))
                             OutlinedButton(enabled = !busy, onClick = {
                                 busy = true
+                                release = null
+                                message = null
                                 scope.launch {
                                     try {
                                         release = ReleaseUpdater(this@AppToolsActivity).check()
@@ -95,6 +97,7 @@ class AppToolsActivity : ComponentActivity() {
                                             Uri.parse("package:$packageName")))
                                     } else {
                                         busy = true
+                                        message = null
                                         scope.launch {
                                             try {
                                                 val file = ReleaseUpdater(this@AppToolsActivity).download(available)
