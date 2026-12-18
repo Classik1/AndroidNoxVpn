@@ -42,9 +42,10 @@ fun ServerListScreen(
     val colors = LocalNoxColors.current
     var query by rememberSaveable { mutableStateOf("") }
     val defaultName = stringResource(R.string.profile_default)
-    val visible = remember(state.remoteServers, query, defaultName) {
-        state.remoteServers.filter {
-            query.isBlank() || "${it.name.ifBlank { defaultName }} ${it.countryCode} ${it.location} ${it.protocol}".contains(query.trim(), ignoreCase = true)
+    val needle = query.trim()
+    val visible = remember(state.remoteServers, needle, defaultName) {
+        if (needle.isEmpty()) state.remoteServers else state.remoteServers.filter {
+            "${it.name.ifBlank { defaultName }} ${it.countryCode} ${it.location} ${it.protocol}".contains(needle, ignoreCase = true)
         }
     }
     Column {
