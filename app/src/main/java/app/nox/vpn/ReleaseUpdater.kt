@@ -7,19 +7,33 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
-import org.json.JSONObject
 import java.io.File
 import java.net.HttpURLConnection
 import java.net.URI
 import java.security.MessageDigest
 
-internal data class AppRelease(val version: String, val url: String, val sha256: String, val size: Long)
+internal data class AppRelease(val version: String, val url: String, val sha256: String)
 
 /** GitHub release assets only; Android's installer remains the final authority. */
 internal class ReleaseUpdater(private val context: Context) {
     companion object {
         const val REPOSITORY = "Classik1/AndroidNoxVpn"
         private const val MAX_APK = 300L * 1024 * 1024
+
+        internal fun parseRelease(finalUrl: String, assetsHtml: String, currentVersion: String): AppRelease? {
+            val tag = URI(finalUrl).path?.substringAfter("/releases/tag/", "").orEmpty()
+            if (tag.isEmpty() || tag.contains('/')) return null
+            val version = tag.removePrefix("v")
+            if (!ReleaseVersion.isNewer(version, currentVersion)) return null
+            val pattern = Regex(
+                "href=\"/${Regex.escape(REPOSITORY)}/releases/download/${Regex.escape(tag)}/nox-universal\\.apk\"" +
+                    "[\\s\\S]{0,2048}?sha256:([a-fA-F0-9]{64})"
+            )
+            val digest = pattern.find(assetsHtml)?.groupValues?.get(1)?.lowercase()
+                ?: error("Missing universal APK digest")
+            val url = "https://github.com/$REPOSITORY/releases/download/$tag/nox-universal.apk"
+            return AppRelease(version, url, digest)
+        }
     }
 
     suspend fun checkAutomatic(): AppRelease? {
@@ -33,37 +47,38 @@ internal class ReleaseUpdater(private val context: Context) {
     }
 
     suspend fun check(): AppRelease? = withContext(Dispatchers.IO) {
-        val json = connection("https://api.github.com/repos/$REPOSITORY/releases/latest", false)
-        val release = try {
-            if (json.responseCode == 404) return@withContext null
-            check(json.responseCode == 200)
-            val bytes = json.inputStream.use { input ->
-                val output = java.io.ByteArrayOutputStream()
-                val buffer = ByteArray(8192)
-                while (true) {
-                    val n = input.read(buffer)
-                    if (n < 0) break
-                    check(output.size() + n <= 2 * 1024 * 1024)
-                    output.write(buffer, 0, n)
-                }
-                output.toByteArray()
+        // Read the public release pages instead of api.github.com: shared mobile
+        // carrier IPs regularly hit the unauthenticated API's hourly limit.
+        val latest = connection("https://github.com/$REPOSITORY/releases/latest", true)
+        try {
+            if (latest.responseCode == 404) return@withContext null
+            check(latest.responseCode == 200)
+            val finalUrl = latest.url.toString()
+            val tag = URI(finalUrl).path?.substringAfter("/releases/tag/", "").orEmpty()
+            if (tag.isEmpty() || tag.contains('/')) return@withContext null
+            val assets = connection("https://github.com/$REPOSITORY/releases/expanded_assets/$tag", true)
+            val html = try {
+                if (assets.responseCode == 404) return@withContext null
+                check(assets.responseCode == 200)
+                readBody(assets, 2 * 1024 * 1024)
+            } finally { assets.disconnect() }
+            return@withContext parseRelease(finalUrl, html, BuildConfig.VERSION_NAME)
+        } finally { latest.disconnect() }
+    }
+
+    private fun readBody(http: HttpURLConnection, limit: Int): String {
+        val bytes = http.inputStream.use { input ->
+            val output = java.io.ByteArrayOutputStream()
+            val buffer = ByteArray(8192)
+            while (true) {
+                val n = input.read(buffer)
+                if (n < 0) break
+                check(output.size() + n <= limit)
+                output.write(buffer, 0, n)
             }
-            JSONObject(bytes.toString(Charsets.UTF_8))
-        } finally { json.disconnect() }
-        check(!release.optBoolean("draft") && !release.optBoolean("prerelease"))
-        val tag = release.getString("tag_name").removePrefix("v")
-        if (!ReleaseVersion.isNewer(tag, BuildConfig.VERSION_NAME)) return@withContext null
-        val assets = release.getJSONArray("assets")
-        val apk = (0 until assets.length()).map { assets.getJSONObject(it) }
-            .singleOrNull { it.getString("name") == "nox-universal.apk" }
-            ?: error("Missing universal APK")
-        val digest = apk.getString("digest")
-        check(digest.matches(Regex("sha256:[a-fA-F0-9]{64}")))
-        val url = apk.getString("browser_download_url")
-        check(url.startsWith("https://github.com/$REPOSITORY/releases/download/"))
-        val size = apk.getLong("size")
-        check(size in 1..MAX_APK)
-        AppRelease(tag, url, digest.substringAfter(':').lowercase(), size)
+            output.toByteArray()
+        }
+        return bytes.toString(Charsets.UTF_8)
     }
 
     suspend fun download(release: AppRelease): File = withContext(Dispatchers.IO) {
@@ -85,13 +100,13 @@ internal class ReleaseUpdater(private val context: Context) {
                             val n = input.read(buffer)
                             if (n < 0) break
                             count += n
-                            check(count <= release.size && count <= MAX_APK)
+                            check(count <= MAX_APK)
                             digest.update(buffer, 0, n)
                             output.write(buffer, 0, n)
                         }
                     }
                 }
-                check(count == release.size)
+                check(count > 0L)
                 check(digest.digest().joinToString("") { "%02x".format(it) } == release.sha256)
             } finally { http.disconnect() }
             verifyArchive(partial)
@@ -121,7 +136,7 @@ internal class ReleaseUpdater(private val context: Context) {
         repeat(6) {
             val uri = URI(next)
             check(uri.scheme == "https" && uri.userInfo == null && (uri.port == -1 || uri.port == 443))
-            check(uri.host in setOf("api.github.com", "github.com", "release-assets.githubusercontent.com", "objects.githubusercontent.com"))
+            check(uri.host in setOf("github.com", "release-assets.githubusercontent.com", "objects.githubusercontent.com"))
             val http = uri.toURL().openConnection() as HttpURLConnection
             http.connectTimeout = 15_000
             http.readTimeout = 30_000
