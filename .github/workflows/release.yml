@@ -1,5 +1,11 @@
 name: Signed Android release
 on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release tag (for example v0.7.0)
+        required: true
+        type: string
   push:
     tags: ["v*"]
 permissions:
@@ -9,14 +15,17 @@ jobs:
     runs-on: windows-latest
     environment: release
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           lfs: true
-      - uses: actions/setup-java@v4
+          ref: ${{ inputs.tag || github.ref }}
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "21"
       - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools platforms;android-36 build-tools;36.0.0
       - uses: gradle/actions/setup-gradle@v4
       - name: Configure signing
         shell: python
@@ -25,11 +34,12 @@ jobs:
           STORE_PASSWORD: ${{ secrets.NOX_STORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.NOX_KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.NOX_KEY_PASSWORD }}
+          RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
         run: |
           import base64, os, pathlib, re
           text = pathlib.Path("app/build.gradle.kts").read_text()
           version = re.search(r'versionName = "([^"]+)"', text).group(1)
-          assert os.environ["GITHUB_REF_NAME"] == "v" + version, "Tag/version mismatch"
+          assert os.environ["RELEASE_TAG"] == "v" + version, "Tag/version mismatch"
           assert all(os.environ[k] for k in ("KEYSTORE", "STORE_PASSWORD", "KEY_ALIAS", "KEY_PASSWORD")), "Missing signing secrets"
           pathlib.Path("release-signing.jks").write_bytes(base64.b64decode(os.environ["KEYSTORE"], validate=True))
           def escape(s):
@@ -43,9 +53,10 @@ jobs:
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
         run: |
           Copy-Item app/build/outputs/apk/release/app-release.apk nox-universal.apk
-          gh release create "$env:GITHUB_REF_NAME" nox-universal.apk --verify-tag --title "$env:GITHUB_REF_NAME" --generate-notes
+          gh release create "$env:RELEASE_TAG" nox-universal.apk --verify-tag --title "$env:RELEASE_TAG" --generate-notes
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Remove signing files
         if: always()
