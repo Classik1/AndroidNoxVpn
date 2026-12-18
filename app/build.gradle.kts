@@ -16,8 +16,8 @@ android {
         applicationId = "app.nox.vpn"
         minSdk = 26
         targetSdk = 36
-        versionCode = 6
-        versionName = "0.6.0"
+        versionCode = 7
+        versionName = "0.7.0"
         val apiUrl = providers.gradleProperty("NOX_API_BASE_URL").orElse("").get()
             .replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "").replace("\r", "")
         buildConfigField("String", "API_BASE_URL", "\"$apiUrl\"")

@@ -105,7 +105,7 @@ fun SettingsScreen(
         }
         NoxSectionLabel(stringResource(R.string.section_app))
         OutlinedButton(onClick = onOpenTools, modifier = Modifier.fillMaxWidth()) {
-            Text(stringResource(R.string.settings_tools))
+            Text(stringResource(R.string.settings_tools), modifier = Modifier.padding(vertical = 4.dp))
         }
         NoxActionCard(onClick = onAbout, shape = RoundedCornerShape(4.dp),
             border = BorderStroke(1.dp, colors.line), modifier = Modifier.fillMaxWidth()) {
