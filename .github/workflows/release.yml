@@ -48,7 +48,7 @@ jobs:
           pathlib.Path("keystore.properties").write_text("\n".join(k + "=" + escape(v) for k, v in values.items()), encoding="ascii")
       - name: Build and test
         shell: pwsh
-        run: .\gradlew.bat :domain:test :vpn:testReleaseUnitTest :app:testReleaseUnitTest :app:assembleRelease
+        run: .\gradlew.bat :domain:test :vpn:testDebugUnitTest :app:testDebugUnitTest :app:assembleRelease
       - name: Publish APK
         shell: pwsh
         env:
