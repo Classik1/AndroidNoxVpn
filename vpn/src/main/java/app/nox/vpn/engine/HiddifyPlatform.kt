@@ -17,7 +17,10 @@ import timber.log.Timber
 import java.net.InetAddress
 import java.net.InetSocketAddress
 
-class HiddifyPlatform(private val service: VpnService) : PlatformInterface {
+class HiddifyPlatform(
+    private val service: VpnService,
+    private val excludedPackages: Set<String> = SplitTunnel.excluded(service),
+) : PlatformInterface {
     private val connectivity = service.getSystemService(ConnectivityManager::class.java)
     private var networkCallback: ConnectivityManager.NetworkCallback? = null
 
@@ -59,6 +62,7 @@ class HiddifyPlatform(private val service: VpnService) : PlatformInterface {
         var builder = service.Builder()
 
         builder.setSession(service.getString(R.string.vpn_app_name))
+        SplitTunnel.apply(builder, excludedPackages)
         builder.setMtu(if (options.mtu > 0) options.mtu else 1500)
 
         val inet4Address = options.inet4Address

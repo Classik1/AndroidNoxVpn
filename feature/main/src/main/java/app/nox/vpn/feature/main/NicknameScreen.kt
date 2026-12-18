@@ -11,6 +11,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -18,7 +20,7 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import app.nox.vpn.uikit.LocalNoxColors
+import app.nox.vpn.uikit.*
 
 @Composable
 fun NicknameScreen(
@@ -37,17 +39,28 @@ fun NicknameScreen(
     val submit = { if (enabled && nickname.isNotBlank()) onSubmit(endpoint.trim(), nickname) }
 
     Column {
-        Text(stringResource(R.string.directory_profile_title), fontSize = 32.sp,
-            fontWeight = FontWeight.SemiBold, letterSpacing = (-1).sp)
+        Text(stringResource(R.string.directory_profile_title), fontSize = 34.sp,
+            fontWeight = FontWeight.ExtraBold, letterSpacing = (-1.5).sp)
         Text(stringResource(R.string.directory_intro), fontSize = 14.sp, lineHeight = 21.sp,
             color = colors.muted, modifier = Modifier.padding(top = 12.dp, bottom = 24.dp))
-        Surface(color = colors.surface, shape = CutCornerShape(topEnd = 28.dp)) {
-            Column(Modifier.fillMaxWidth().padding(20.dp)) {
+        Surface(color = colors.surface, shape = CutCornerShape(topEnd = 28.dp, bottomStart = 16.dp),
+            border = androidx.compose.foundation.BorderStroke(1.dp, colors.line)) {
+            Column(Modifier.fillMaxWidth().padding(22.dp)) {
+                Row(Modifier.fillMaxWidth().padding(bottom = 20.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(stringResource(R.string.directory_profile_title), fontWeight = FontWeight.Bold, fontSize = 19.sp)
+                        Text(stringResource(R.string.nox_profile_pass), fontFamily = FontFamily.Monospace,
+                            color = colors.muted, letterSpacing = 1.sp, fontSize = 8.sp,
+                            modifier = Modifier.padding(top = 6.dp))
+                    }
+                    NoxSlashes(Modifier.size(44.dp))
+                }
+                HorizontalDivider(color = colors.line, modifier = Modifier.padding(bottom = 18.dp))
                 OutlinedTextField(
                     value = nickname, onValueChange = { nickname = it.take(32) }, enabled = enabled,
                     label = { Text(stringResource(R.string.directory_nickname)) },
                     prefix = { Text(stringResource(R.string.directory_prefix)) },
-                    singleLine = true, shape = RoundedCornerShape(8.dp), modifier = Modifier.fillMaxWidth(),
+                    singleLine = true, shape = RoundedCornerShape(4.dp), modifier = Modifier.fillMaxWidth(),
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.None,
                         keyboardType = KeyboardType.Ascii, imeAction = ImeAction.Done),
                     keyboardActions = KeyboardActions(onDone = { submit() }),
@@ -58,7 +71,7 @@ fun NicknameScreen(
                     OutlinedTextField(value = endpoint, onValueChange = { endpoint = it.take(512) },
                         enabled = enabled, label = { Text(stringResource(R.string.directory_endpoint)) },
                         placeholder = { Text(stringResource(R.string.directory_endpoint_hint)) },
-                        singleLine = true, shape = RoundedCornerShape(8.dp),
+                        singleLine = true, shape = RoundedCornerShape(4.dp),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
                         modifier = Modifier.fillMaxWidth().padding(top = 16.dp))
                 } else {
@@ -68,7 +81,7 @@ fun NicknameScreen(
                     }
                 }
                 Button(onClick = submit, enabled = enabled && nickname.isNotBlank(),
-                    shape = RoundedCornerShape(12.dp),
+                    shape = CutCornerShape(topEnd = 14.dp, bottomStart = 14.dp),
                     modifier = Modifier.fillMaxWidth().padding(top = 16.dp).heightIn(min = 54.dp)) {
                     if (remote.loading) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
                     else Text(stringResource(R.string.directory_open), fontSize = 15.sp)
@@ -83,8 +96,11 @@ fun NicknameScreen(
             Text(it.text(), color = MaterialTheme.colorScheme.error, fontSize = 13.sp,
                 lineHeight = 19.sp, modifier = Modifier.padding(top = 16.dp))
         }
-        Text(stringResource(R.string.directory_privacy), color = colors.muted, fontSize = 11.sp,
-            lineHeight = 17.sp, modifier = Modifier.padding(top = 20.dp))
+        Surface(color = colors.soft.copy(alpha = .7f), shape = RoundedCornerShape(4.dp),
+            modifier = Modifier.fillMaxWidth().padding(top = 18.dp)) {
+            Text(stringResource(R.string.directory_privacy), color = colors.muted, fontSize = 11.sp,
+                lineHeight = 18.sp, modifier = Modifier.padding(16.dp))
+        }
         if (remote.nickname == null) {
             TextButton(onClick = onUseLocal, enabled = enabled,
                 modifier = Modifier.fillMaxWidth().padding(top = 12.dp)) {

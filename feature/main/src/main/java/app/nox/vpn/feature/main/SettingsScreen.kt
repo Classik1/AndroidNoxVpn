@@ -8,6 +8,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CutCornerShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -30,6 +31,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
+import kotlinx.coroutines.launch
 import app.nox.vpn.domain.AppTheme
 import app.nox.vpn.domain.DirectoryState
 import app.nox.vpn.uikit.*
@@ -43,16 +50,20 @@ fun SettingsScreen(
     onOpenCores: () -> Unit = {},
     directory: DirectoryState = DirectoryState(),
     onOpenProfile: () -> Unit = {},
+    onOpenTools: () -> Unit = {},
 ) {
     val colors = LocalNoxColors.current
     Column(modifier) {
-        Text(stringResource(R.string.screen_settings), fontSize = 30.sp,
-            fontWeight = FontWeight.SemiBold, letterSpacing = (-.8).sp)
+        Text(stringResource(R.string.screen_settings), fontSize = 34.sp,
+            fontWeight = FontWeight.ExtraBold, letterSpacing = (-1.5).sp)
         NoxSectionLabel(stringResource(R.string.directory_section))
-        NoxActionCard(onClick = onOpenProfile, shape = RoundedCornerShape(8.dp),
+        NoxActionCard(onClick = onOpenProfile, shape = RoundedCornerShape(4.dp),
             border = BorderStroke(1.dp, colors.line), modifier = Modifier.fillMaxWidth()) {
             Row(Modifier.padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Rounded.AlternateEmail, null, tint = colors.accent, modifier = Modifier.size(22.dp))
+                Box(Modifier.size(40.dp).background(colors.soft, RoundedCornerShape(3.dp)),
+                    contentAlignment = Alignment.Center) {
+                    Icon(Icons.Rounded.AlternateEmail, null, tint = colors.text, modifier = Modifier.size(23.dp))
+                }
                 Column(Modifier.weight(1f).padding(horizontal = 13.dp)) {
                     Text(if (directory.nickname == null) stringResource(R.string.directory_connect_profile)
                         else directory.displayName.ifBlank { directory.nickname.orEmpty() }, fontSize = 15.sp)
@@ -63,15 +74,26 @@ fun SettingsScreen(
             }
         }
         NoxSectionLabel(stringResource(R.string.section_appearance))
-        AppTheme.entries.forEach { option ->
-            ThemeTile(option, theme == option, Modifier.fillMaxWidth().padding(bottom = 10.dp)) { onTheme(option) }
+        ThemeSpecimen(theme)
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+            val columns = if (maxWidth < 290.dp || LocalDensity.current.fontScale > 1.3f) 2 else 4
+            Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                AppTheme.entries.chunked(columns).forEach { options ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        options.forEach { option ->
+                            ThemeTile(option, theme == option, Modifier.weight(1f)) { onTheme(option) }
+                        }
+                    }
+                }
+            }
         }
         NoxSectionLabel(stringResource(R.string.section_connection))
-        NoxActionCard(onClick = onOpenCores, shape = CutCornerShape(topEnd = 24.dp),
+        NoxActionCard(onClick = onOpenCores, shape = CutCornerShape(topEnd = 22.dp, bottomStart = 12.dp),
             border = BorderStroke(1.dp, colors.line), modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.padding(18.dp)) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text(stringResource(R.string.setting_core_selection), fontSize = 14.sp)
+                    Text(stringResource(R.string.setting_core_selection), fontSize = 10.sp, fontFamily = FontFamily.Monospace,
+                        color = colors.muted)
                     Icon(Icons.Rounded.Tune, stringResource(R.string.core_settings_title),
                         tint = colors.accent, modifier = Modifier.size(20.dp))
                 }
@@ -82,7 +104,10 @@ fun SettingsScreen(
             }
         }
         NoxSectionLabel(stringResource(R.string.section_app))
-        NoxActionCard(onClick = onAbout, shape = RoundedCornerShape(6.dp),
+        OutlinedButton(onClick = onOpenTools, modifier = Modifier.fillMaxWidth()) {
+            Text(stringResource(R.string.settings_tools))
+        }
+        NoxActionCard(onClick = onAbout, shape = RoundedCornerShape(4.dp),
             border = BorderStroke(1.dp, colors.line), modifier = Modifier.fillMaxWidth()) {
             Row(Modifier.padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Rounded.Info, null, tint = colors.muted, modifier = Modifier.size(20.dp))
@@ -99,6 +124,10 @@ fun SettingsScreen(
 @Composable
 private fun ThemeTile(theme: AppTheme, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
     val colors = LocalNoxColors.current
+    val haptic = LocalHapticFeedback.current
+    val revealOrigin = LocalNoxRevealOrigin.current
+    val scope = rememberCoroutineScope()
+    var center by remember { mutableStateOf(Offset.Unspecified) }
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val scale by animateFloatAsState(if (pressed) .96f else 1f,
@@ -107,43 +136,64 @@ private fun ThemeTile(theme: AppTheme, selected: Boolean, modifier: Modifier, on
     val palette = noxPalette(theme.toUiTheme(), isSystemInDarkTheme())
     val name = themeLabel(theme)
     val description = stringResource(R.string.theme_accessibility, name)
-    val shape = CutCornerShape(topEnd = 20.dp)
-    Surface(shape = shape, color = if (selected) colors.soft else colors.surface,
+    val shape = RoundedCornerShape(4.dp)
+    Surface(shape = shape, color = if (selected) colors.text else colors.surface,
         border = BorderStroke(if (selected) 1.5.dp else 1.dp, border),
         modifier = modifier.graphicsLayer { scaleX = scale; scaleY = scale }
+            .onGloballyPositioned { center = it.positionInRoot() + Offset(it.size.width / 2f, it.size.height / 2f) }
             .clip(shape)
             .selectable(selected, interactionSource = interaction, indication = ripple(),
-                role = Role.RadioButton, onClick = onClick)
+                 role = Role.RadioButton, onClick = {
+                     if (!selected && !revealOrigin.busy) {
+                         haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                         scope.launch {
+                             revealOrigin.busy = true
+                             try {
+                                 revealOrigin.position = center
+                                 revealOrigin.prepare?.invoke()
+                                 onClick()
+                             } finally { revealOrigin.busy = false }
+                         }
+                     }
+                 })
             .semantics { contentDescription = description }) {
-        Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(90.dp, 66.dp).clip(RoundedCornerShape(4.dp)).background(palette.background)) {
-                if (theme == AppTheme.System) Box(Modifier.fillMaxHeight().fillMaxWidth(.5f)
-                    .align(Alignment.CenterEnd).background(
-                        noxPalette(if (isSystemInDarkTheme()) NoxThemeMode.Light else NoxThemeMode.Dark).background))
-                Canvas(Modifier.matchParentSize()) {
-                    rotate(-9f) {
-                        drawRoundRect(palette.text, Offset(size.width * .16f, size.height * .32f),
-                            Size(size.width * .72f, size.height * .47f), CornerRadius(2.dp.toPx()))
-                        drawRoundRect(palette.accent, Offset(size.width * .12f, size.height * .25f),
-                            Size(size.width * .72f, size.height * .47f), CornerRadius(2.dp.toPx()))
-                        drawCircle(palette.onAccent, size.height * .13f, Offset(size.width * .3f, size.height * .48f))
-                        drawLine(palette.onAccent, Offset(size.width * .58f, size.height * .55f),
-                            Offset(size.width * .71f, size.height * .38f), strokeWidth = 2.dp.toPx())
-                    }
+        Column(Modifier.padding(horizontal = 8.dp, vertical = 13.dp),
+            horizontalAlignment = Alignment.CenterHorizontally) {
+            Row(Modifier.fillMaxWidth().height(24.dp).clip(RoundedCornerShape(2.dp))) {
+                listOf(palette.background, palette.text, palette.accent).forEach { color ->
+                    Box(Modifier.weight(1f).fillMaxHeight().background(color))
                 }
             }
-            Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
-                Text(name, fontSize = 17.sp, fontWeight = FontWeight.Bold)
-                Text(stringResource(when (theme) {
-                    AppTheme.System -> R.string.theme_system_detail
-                    AppTheme.Light -> R.string.theme_light_detail
-                    AppTheme.Dark -> R.string.theme_dark_detail
-                    AppTheme.Midnight -> R.string.theme_midnight_detail
-                }), fontFamily = FontFamily.Monospace, fontSize = 9.sp, color = colors.muted,
-                    modifier = Modifier.padding(top = 5.dp))
-            }
-            Icon(if (selected) Icons.Rounded.CheckCircle else Icons.Rounded.RadioButtonUnchecked,
-                null, tint = if (selected) colors.accent else colors.muted, modifier = Modifier.size(22.dp))
+            Text(name, fontSize = 10.sp, lineHeight = 14.sp, fontWeight = FontWeight.SemiBold,
+                color = if (selected) colors.background else colors.text,
+                modifier = Modifier.padding(top = 10.dp), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
         }
+    }
+}
+
+@Composable
+private fun ThemeSpecimen(theme: AppTheme) {
+    val palette = noxPalette(theme.toUiTheme(), isSystemInDarkTheme())
+    Box(Modifier.fillMaxWidth().padding(bottom = 12.dp).height(150.dp)
+        .clip(CutCornerShape(topEnd = 26.dp, bottomStart = 12.dp)).background(palette.text)) {
+        Canvas(Modifier.matchParentSize()) {
+            repeat(18) { i ->
+                val x = size.width * .52f + i * 7.dp.toPx()
+                drawLine(palette.background.copy(alpha = .13f), Offset(x, 0f),
+                    Offset(x - size.height * .4f, size.height), .8.dp.toPx())
+            }
+            rotate(-18f, pivot = Offset(size.width * .8f, size.height * .5f)) {
+                drawRect(palette.accent, Offset(size.width * .68f, -size.height * .3f),
+                    Size(size.width * .20f, size.height * 1.6f))
+                drawRect(palette.background, Offset(size.width * .92f, -size.height * .3f),
+                    Size(size.width * .06f, size.height * 1.6f))
+            }
+        }
+        Text("Aa", fontSize = 78.sp, lineHeight = 88.sp, letterSpacing = (-5).sp,
+            fontWeight = FontWeight.ExtraBold, color = palette.background,
+            modifier = Modifier.padding(start = 22.dp, top = 7.dp))
+        Text(themeLabel(theme), fontSize = 10.sp, fontFamily = FontFamily.Monospace,
+            color = palette.background.copy(alpha = .7f),
+            modifier = Modifier.align(Alignment.BottomStart).padding(start = 25.dp, bottom = 18.dp))
     }
 }

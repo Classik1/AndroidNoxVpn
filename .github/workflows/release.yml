@@ -1,0 +1,54 @@
+name: Signed Android release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: windows-latest
+    environment: release
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Configure signing
+        shell: python
+        env:
+          KEYSTORE: ${{ secrets.NOX_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.NOX_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.NOX_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.NOX_KEY_PASSWORD }}
+        run: |
+          import base64, os, pathlib, re
+          text = pathlib.Path("app/build.gradle.kts").read_text()
+          version = re.search(r'versionName = "([^"]+)"', text).group(1)
+          assert os.environ["GITHUB_REF_NAME"] == "v" + version, "Tag/version mismatch"
+          assert all(os.environ[k] for k in ("KEYSTORE", "STORE_PASSWORD", "KEY_ALIAS", "KEY_PASSWORD")), "Missing signing secrets"
+          pathlib.Path("release-signing.jks").write_bytes(base64.b64decode(os.environ["KEYSTORE"], validate=True))
+          def escape(s):
+              return "".join("\\u%04x" % ord(c) if c in "\\:=#! \r\n" or not 32 <= ord(c) < 127 else c for c in s)
+          values = {"storeFile": "release-signing.jks", "storePassword": os.environ["STORE_PASSWORD"], "keyAlias": os.environ["KEY_ALIAS"], "keyPassword": os.environ["KEY_PASSWORD"]}
+          pathlib.Path("keystore.properties").write_text("\n".join(k + "=" + escape(v) for k, v in values.items()), encoding="ascii")
+      - name: Build and test
+        shell: pwsh
+        run: .\gradlew.bat :domain:test :vpn:testReleaseUnitTest :app:testReleaseUnitTest :app:assembleRelease
+      - name: Publish APK
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          Copy-Item app/build/outputs/apk/release/app-release.apk nox-universal.apk
+          gh release create "$env:GITHUB_REF_NAME" nox-universal.apk --verify-tag --title "$env:GITHUB_REF_NAME" --generate-notes
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Remove signing files
+        if: always()
+        shell: pwsh
+        run: |
+          Remove-Item -ErrorAction SilentlyContinue release-signing.jks, keystore.properties

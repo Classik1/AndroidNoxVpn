@@ -16,8 +16,8 @@ android {
         applicationId = "app.nox.vpn"
         minSdk = 26
         targetSdk = 36
-        versionCode = 5
-        versionName = "0.5.0"
+        versionCode = 6
+        versionName = "0.6.0"
         val apiUrl = providers.gradleProperty("NOX_API_BASE_URL").orElse("").get()
             .replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "").replace("\r", "")
         buildConfigField("String", "API_BASE_URL", "\"$apiUrl\"")
@@ -62,6 +62,9 @@ dependencies {
     implementation(libs.lifecycle.compose)
     implementation(libs.lifecycle.viewmodel)
     implementation(libs.core)
+    implementation(libs.compose.material3)
+    implementation(libs.coroutines.android)
+    testImplementation(libs.junit)
     androidTestImplementation(libs.android.junit)
     androidTestImplementation(libs.android.runner)
     androidTestImplementation(libs.coroutines.android)

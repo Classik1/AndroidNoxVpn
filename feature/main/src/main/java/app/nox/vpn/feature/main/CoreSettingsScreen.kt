@@ -3,8 +3,12 @@ package app.nox.vpn.feature.main
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -18,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.nox.vpn.domain.*
@@ -43,8 +48,13 @@ fun CoreSettingsScreen(
             IconButton(onClick = onBack) {
                 Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.action_back))
             }
-            Text(stringResource(R.string.core_settings_title), fontSize = 25.sp,
-                fontWeight = FontWeight.Bold, letterSpacing = (-.7).sp)
+            Column(Modifier.weight(1f).padding(start = 4.dp)) {
+                Text(stringResource(R.string.design_core_index), fontFamily = FontFamily.Monospace,
+                    color = colors.muted, fontSize = 8.sp, letterSpacing = 1.5.sp)
+                Text(stringResource(R.string.core_settings_title), fontSize = 25.sp,
+                    lineHeight = 31.sp, fontWeight = FontWeight.Bold, letterSpacing = (-.7).sp,
+                    modifier = Modifier.padding(top = 5.dp))
+            }
         }
         Text(stringResource(if (connected) R.string.core_settings_active else R.string.core_settings_next),
             color = colors.muted, fontSize = 12.sp, lineHeight = 18.sp,
@@ -175,12 +185,14 @@ fun CoreSettingsScreen(
             CoreChoice.Connections -> R.string.setting_max_connections
             CoreChoice.Stack -> R.string.setting_tun_stack
         })
-        ModalBottomSheet(onDismissRequest = { choice = null }, containerColor = colors.background) {
-            Column(Modifier.fillMaxWidth().padding(bottom = 24.dp)) {
+        ModalBottomSheet(onDismissRequest = { choice = null }, containerColor = colors.background,
+            shape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp)) {
+            Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).selectableGroup()
+                .padding(bottom = 24.dp).navigationBarsPadding()) {
                 Text(title, fontSize = 20.sp, fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.padding(horizontal = 24.dp, vertical = 12.dp))
                 options.forEach { option ->
-                    Row(Modifier.fillMaxWidth().selectable(option.selected, role = Role.RadioButton,
+                    Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).selectable(option.selected, role = Role.RadioButton,
                         onClick = { option.select(); choice = null }).padding(horizontal = 24.dp, vertical = 16.dp),
                         verticalAlignment = Alignment.CenterVertically) {
                         RadioButton(selected = option.selected, onClick = null)
@@ -199,7 +211,8 @@ fun CoreSettingsScreen(
 
 @Composable
 private fun SettingsGroup(content: @Composable ColumnScope.() -> Unit) {
-    Surface(color = LocalNoxColors.current.surface, shape = RoundedCornerShape(8.dp)) {
+    Surface(color = LocalNoxColors.current.surface, shape = RoundedCornerShape(24.dp),
+        border = BorderStroke(1.dp, LocalNoxColors.current.line)) {
         Column(Modifier.fillMaxWidth().animateContentSize(), content = content)
     }
 }
@@ -229,7 +242,8 @@ private fun ChoiceRow(title: String, value: String, onClick: () -> Unit) {
 }
 
 @Composable
-private fun SettingDivider() = HorizontalDivider(color = LocalNoxColors.current.line, thickness = .5.dp)
+private fun SettingDivider() = HorizontalDivider(color = LocalNoxColors.current.line, thickness = .5.dp,
+    modifier = Modifier.padding(horizontal = 18.dp))
 
 @Composable
 private fun SafetyNote(text: String) {

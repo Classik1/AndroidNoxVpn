@@ -1,0 +1,19 @@
+<resources>
+    <string name="tools_title">Сеть и обновления</string>
+    <string name="tools_back">Назад</string>
+    <string name="tools_open">Открыть</string>
+    <string name="updates_title">Обновления GitHub</string>
+    <string name="updates_current">Установлена версия %1$s</string>
+    <string name="updates_automatic">Проверять при запуске, не чаще раза в сутки</string>
+    <string name="updates_check">Проверить обновления</string>
+    <string name="updates_install">Скачать и установить %1$s</string>
+    <string name="updates_latest">Новых стабильных версий нет.</string>
+    <string name="updates_ready">Новая версия доступна. Для установки может потребоваться разрешение Android.</string>
+    <string name="updates_error">Обновление недоступно или не прошло проверку. Попробуйте позже. APK должен быть подписан тем же ключом.</string>
+    <string name="update_available">Доступна NOX %1$s</string>
+    <string name="update_prompt">Обновление доступно в настройках. Установка выполняется только с вашего подтверждения.</string>
+    <string name="split_title">Приложения вне VPN</string>
+    <string name="split_description">Отмеченные приложения используют обычный интернет, без VPN. Изменения применяются после переподключения. При системной блокировке соединений без VPN исключённые приложения могут потерять доступ к сети. Список содержит приложения с ярлыком запуска; приложения с общим UID исключаются вместе.</string>
+    <string name="split_selected">Исключено: %1$d</string>
+    <string name="split_search">Название или пакет</string>
+</resources>

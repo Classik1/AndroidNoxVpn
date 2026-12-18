@@ -1,4 +1,9 @@
 <resources>
+    <string name="control_system" translatable="false">NOX / TUNNEL</string>
+    <string name="control_idle_hint">Нажми, чтобы начать</string>
+    <string name="control_active_hint">Туннель работает</string>
+    <string name="control_pending_hint">Устанавливаем маршрут</string>
+    <string name="control_stop_hint">Завершаем сеанс</string>
     <string name="nox_wordmark" translatable="false">NOX</string>
     <string name="nox_vpn" translatable="false">VPN</string>
     <string name="preview_control_connect">Подключить</string>

@@ -21,13 +21,13 @@ private fun previewState(phase: VpnPhase = VpnPhase.Idle, theme: AppTheme = AppT
         connection = Connection(
             phase = phase,
             core = when (phase) {
-                VpnPhase.Connected -> VpnCore.Hiddify
+                VpnPhase.Connected -> VpnCore.Xray
                 VpnPhase.Connecting -> VpnCore.Xray
                 else -> null
             },
             attemptedCores = when (phase) {
-                VpnPhase.Connecting -> VpnCore.defaultOrder
-                VpnPhase.Connected -> listOf(VpnCore.Hiddify)
+                VpnPhase.Connecting -> listOf(VpnCore.Xray)
+                VpnPhase.Connected -> listOf(VpnCore.Xray)
                 else -> emptyList()
             },
         ),
@@ -38,9 +38,12 @@ private fun previewState(phase: VpnPhase = VpnPhase.Idle, theme: AppTheme = AppT
 private fun PreviewFrame(theme: AppTheme, content: @Composable () -> Unit) {
     NoxTheme(theme.toUiTheme()) {
         Surface(color = LocalNoxColors.current.background) {
+            Box {
+            NoxAtmosphere(Modifier.fillMaxWidth().height(360.dp))
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp)) {
                 NoxBrandHeader()
                 content()
+            }
             }
         }
     }
@@ -82,7 +85,9 @@ private fun ConnectionConnectedPreview() {
 @Composable
 private fun ConnectionFallbackPreview() {
     PreviewFrame(AppTheme.Midnight) {
-        ConnectionScreen(previewState(VpnPhase.Connecting, AppTheme.Midnight), 0, {}, {}, {}, {})
+        val state = previewState(VpnPhase.Connecting, AppTheme.Midnight)
+        ConnectionScreen(state.copy(connection = state.connection.copy(core = VpnCore.Hiddify,
+            attemptedCores = VpnCore.defaultOrder)), 0, {}, {}, {}, {})
     }
 }
 
@@ -189,4 +194,20 @@ private fun OfflineServersPreview() {
 @Composable
 private fun ApiMainPreview() {
     NoxScreen(directoryPreviewState(), {}, {}, {}, {}, {}, {}, {})
+}
+
+@Preview(name = "Connection / 320dp / Large text", group = "Accessibility",
+    widthDp = 320, heightDp = 760, fontScale = 1.5f, showBackground = true)
+@Composable
+private fun ConnectionAccessiblePreview() {
+    PreviewFrame(AppTheme.Light) {
+        ConnectionScreen(previewState(), 0, {}, {}, {}, {})
+    }
+}
+
+@Preview(name = "Settings / Large text", group = "Accessibility",
+    widthDp = 360, heightDp = 800, fontScale = 1.5f, showBackground = true)
+@Composable
+private fun SettingsAccessiblePreview() {
+    PreviewFrame(AppTheme.Dark) { SettingsScreen(AppTheme.Dark, {}, {}) }
 }

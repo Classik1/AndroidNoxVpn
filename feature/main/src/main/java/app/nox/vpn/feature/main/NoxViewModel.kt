@@ -18,6 +18,8 @@ class NoxViewModel(
     private val loading = MutableStateFlow(true)
     private val importing = MutableStateFlow(false)
     private val selecting = MutableStateFlow(false)
+    private val selectionResult = MutableStateFlow<ProfileSelectionResult?>(null)
+    private var selectionRevision = 0L
     private val directoryBusy = MutableStateFlow(false)
     private val tunnelBusy get() = vpn.isActive() && vpn.connection.value.phase in
         listOf(VpnPhase.Connecting, VpnPhase.Connected, VpnPhase.Stopping)
@@ -28,6 +30,7 @@ class NoxViewModel(
         .combine(coreSettings.settings) { state, settings -> state.copy(coreSettings = settings) }
         .combine(directory.state) { state, remote -> state.copy(directory = remote) }
         .combine(selecting) { state, pending -> state.copy(selecting = pending) }
+        .combine(selectionResult) { state, result -> state.copy(selectionResult = result) }
         .combine(directoryBusy) { state, pending ->
             state.copy(directory = state.directory.copy(loading = state.directory.loading || pending))
         }
@@ -57,9 +60,17 @@ class NoxViewModel(
     fun select(id: String) {
         if (!tunnelBusy && !selecting.value) {
             selecting.value = true
+            val revision = ++selectionRevision
             viewModelScope.launch {
-                try { profiles.select(id) }
-                catch (_: Exception) { message.value = NoxMessage.SelectFailed }
+                try {
+                    profiles.select(id)
+                    selectionResult.value = ProfileSelectionResult(revision, id, true)
+                }
+                catch (cancelled: CancellationException) { throw cancelled }
+                catch (_: Exception) {
+                    selectionResult.value = ProfileSelectionResult(revision, id, false)
+                    message.value = NoxMessage.SelectFailed
+                }
                 finally { selecting.value = false }
             }
         }

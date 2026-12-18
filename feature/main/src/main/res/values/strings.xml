@@ -1,4 +1,28 @@
 <resources>
+    <string name="settings_tools">Исключения VPN и обновления</string>
+    <string name="design_connection_index" translatable="false">01 / VPN</string>
+    <string name="design_servers_index">02 / СЕРВЕРЫ</string>
+    <string name="design_settings_index">03 / НАСТРОЙКИ</string>
+    <string name="design_profile_index">ПРОФИЛЬ</string>
+    <string name="design_session">ВРЕМЯ СЕАНСА</string>
+    <string name="design_session_empty" translatable="false">— : — : —</string>
+    <string name="design_route">ТЕКУЩИЙ МАРШРУТ</string>
+    <string name="design_local">Локально</string>
+    <string name="design_selected">ВЫБРАН</string>
+    <string name="design_theme_selected">Выбрана</string>
+    <string name="design_search_servers">Найти страну или сервер</string>
+    <string name="design_no_search_results">Ничего не найдено. Попробуй другое название.</string>
+    <string name="trace_device">Устройство</string>
+    <string name="connection_preparing">Подготовка</string>
+    <string name="loading_profiles">Загрузка профилей…</string>
+    <string name="selection_pending">Выбираем…</string>
+    <string name="trace_server">Сервер</string>
+    <string name="design_protocol">ПРОТОКОЛ</string>
+    <string name="design_copied_source">Из буфера обмена</string>
+    <string name="design_core_engine" translatable="false">ENGINE / %1$02d</string>
+    <string name="design_core_index" translatable="false">TUNNEL ENGINE</string>
+    <string name="design_preview_name">Личный профиль</string>
+    <string name="nox_profile_pass" translatable="false">NOX / PROFILE</string>
     <string name="nav_vpn">VPN</string>
     <string name="nav_settings">Настройки</string>
     <string name="screen_settings">Настройки</string>
@@ -13,8 +37,8 @@
     <string name="core_priority" translatable="false">%1$02d</string>
     <string name="theme_system_detail">Как на устройстве</string>
     <string name="theme_light_detail">Бумага / киноварь</string>
-    <string name="theme_dark_detail">Оникс / оранжевый</string>
-    <string name="theme_midnight_detail">Индиго / лёд</string>
+    <string name="theme_dark_detail">Графит / коралл</string>
+    <string name="theme_midnight_detail">Индиго / лаванда</string>
     <string name="control_connect">Подключить</string>
     <string name="control_disconnect">Отключить</string>
     <string name="control_cancel">Отменить</string>
@@ -67,7 +91,7 @@
     <string name="setting_core_explanation">Второе ядро проверяется, если первое не подключилось. Для JSON — ядро по формату.</string>
     <string name="section_app">Приложение</string>
     <string name="about_title">О NOX VPN</string>
-    <string name="app_version" translatable="false">0.4.0</string>
+    <string name="app_version" translatable="false">0.6.0</string>
     <string name="about_body">Версия %1$s\n\nЯдра: Xray 26.11.9 и Hiddify / sing-box.\n\nДля VLESS, Trojan и Shadowsocks сначала проверяется Xray. При неудаче — Hiddify. JSON и Mieru запускаются совместимым ядром.\n\nСерверы загружаются из API по никнейму. Это выбор профиля, а не защищённая авторизация. Импорт из буфера тоже доступен.\n\nКлюч сеанса и конфиги зашифрованы Android Keystore. Буфер читается только по нажатию. Аналитики нет.\n\nVPN не гарантирует анонимность. Оператор сервера видит проходящий через него трафик.\n\nЛицензии Xray и tun2socks включены в assets/licenses/vpn; источники указаны в README проекта.</string>
     <string name="message_imported">Профиль импортирован</string>
     <string name="message_storage_failed">Не удалось открыть хранилище профилей</string>
@@ -125,7 +149,7 @@
     <string name="reset_core_title">Вернуть стандартные параметры?</string>
     <string name="reset_core_body">Профили и тема останутся. Настройки ядер вернутся к исходным значениям.</string>
     <string name="nav_servers">Серверы</string>
-    <string name="directory_profile_title">Твой профиль</string>
+    <string name="directory_profile_title">Профиль</string>
     <string name="directory_intro">Введите никнейм, выданный администратором. Приложение загрузит доступные серверы.</string>
     <string name="directory_nickname">Никнейм</string>
     <string name="directory_nickname_hint">Латинские буквы, цифры, точка, дефис или _. От 3 до 32 символов.</string>

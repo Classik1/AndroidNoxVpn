@@ -36,6 +36,8 @@ class NoxVpnService : VpnService() {
             return START_NOT_STICKY
         }
         if (intent == null) return START_NOT_STICKY
+        // A duplicate start must not replace handles of a running native core/TUN.
+        if (TunnelState.mutable.value.phase == VpnPhase.Connected) return START_NOT_STICKY
         if (stopping || startJob?.isActive == true) {
             android.util.Log.i("NoxVpn", "Start ignored: stopping=$stopping jobActive=${startJob?.isActive}")
             return START_NOT_STICKY
@@ -45,6 +47,7 @@ class NoxVpnService : VpnService() {
         val raw = intent.getStringExtra("config") ?: run { stopSelf(); return START_NOT_STICKY }
         android.util.Log.i("NoxVpn", "Start request configLength=${raw.length} prefix=${raw.take(8)}")
         val settings = CoreSettingsWire.read(intent)
+        val excludedPackages = SplitTunnel.excluded(this)
         val manager = getSystemService(NotificationManager::class.java)
         manager.createNotificationChannel(NotificationChannel("tunnel", getString(R.string.vpn_channel_name), NotificationManager.IMPORTANCE_LOW))
         val launchIntent = packageManager.getLaunchIntentForPackage(packageName) ?: Intent()
@@ -87,11 +90,11 @@ class NoxVpnService : VpnService() {
                             val attempt = generation.incrementAndGet()
                             android.util.Log.i("NoxVpn", "Attempt $core #$attempt")
                             when (core) {
-                                VpnCore.Hiddify -> startHiddify(raw, attempt, settings)
+                                VpnCore.Hiddify -> startHiddify(raw, attempt, settings, excludedPackages)
                                 VpnCore.Xray -> {
                                     val runtime = XrayRuntime(this@NoxVpnService)
                                     xray = runtime
-                                    runtime.start(raw, scope, settings) { onCoreStopped(attempt, VpnCore.Xray) }
+                                    runtime.start(raw, scope, settings, excludedPackages) { onCoreStopped(attempt, VpnCore.Xray) }
                                 }
                             }
                         },
@@ -121,10 +124,10 @@ class NoxVpnService : VpnService() {
         return START_NOT_STICKY
     }
 
-    private suspend fun startHiddify(raw: String, attempt: Int, settings: CoreSettings) {
+    private suspend fun startHiddify(raw: String, attempt: Int, settings: CoreSettings, excludedPackages: Set<String>) {
         android.util.Log.i("NoxVpn", "Hiddify: prepare")
         CoreEnvironment.prepare(this)
-        platform = HiddifyPlatform(this)
+        platform = HiddifyPlatform(this, excludedPackages)
         server = Libbox.newCommandServer(Handler(attempt), platform)
         server!!.start()
         val readiness = ProxyReadiness()

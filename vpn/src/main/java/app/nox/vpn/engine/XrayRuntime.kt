@@ -30,10 +30,12 @@ class XrayRuntime(private val service: VpnService) {
     private var tun: ParcelFileDescriptor? = null
     private val directory = File(service.noBackupFilesDir, "xray").apply { mkdirs() }
     private var watcher: Job? = null
+    private var networkCallback: android.net.ConnectivityManager.NetworkCallback? = null
     private var sanitizer = XrayLogSanitizer("{}")
 
     suspend fun start(config: String, scope: CoroutineScope,
-        settings: CoreSettings = CoreSettings(), onExit: () -> Unit) {
+        settings: CoreSettings = CoreSettings(),
+        excludedPackages: Set<String> = SplitTunnel.excluded(service), onExit: () -> Unit) {
         check(listOf("libxray.so", "libtun2socks.so").all {
             File(service.applicationInfo.nativeLibraryDir, it).canExecute()
         }) { "Xray binaries are unavailable for this APK ABI" }
@@ -77,7 +79,7 @@ class XrayRuntime(private val service: VpnService) {
                     if (config.trimStart().startsWith("{")) TunnelDns.Google.address else settings.dns.address)
             // IPv4-only tunnel: the server network has IPv6 disabled and hybrid tun2socks
             // IPv6 routes made apps hang while the SOCKS probe still succeeded.
-            builder.addDisallowedApplication(service.packageName)
+            SplitTunnel.apply(builder, excludedPackages + service.packageName)
             if (Build.VERSION.SDK_INT >= 29) builder.setMetered(false)
             currentCoroutineContext().ensureActive()
             synchronized(resourceLock) {
@@ -85,6 +87,7 @@ class XrayRuntime(private val service: VpnService) {
                 tun = builder.establish() ?: error("VPN permission is missing or revoked")
             }
             setUnderlyingNetwork()
+            monitorNetworks()
             log("lifecycle", "Android TUN created; IPv4-only capture enabled")
             val socketFile = File(directory, "sock_path")
             socketFile.delete()
@@ -166,14 +169,32 @@ class XrayRuntime(private val service: VpnService) {
     private fun setUnderlyingNetwork() {
         runCatching {
             val manager = service.getSystemService(android.net.ConnectivityManager::class.java)
-            val physical = manager.allNetworks.firstOrNull { network ->
-                val caps = manager.getNetworkCapabilities(network) ?: return@firstOrNull false
+            val physical = manager.allNetworks.filter { network ->
+                val caps = manager.getNetworkCapabilities(network) ?: return@filter false
                 caps.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
                     caps.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_NOT_VPN)
-            }
+            }.sortedByDescending {
+                manager.getNetworkCapabilities(it)?.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_VALIDATED) == true
+            }.firstOrNull()
             service.setUnderlyingNetworks(physical?.let { arrayOf(it) })
             log("lifecycle", "Underlying network attached: ${physical != null}")
         }.onFailure { log("lifecycle", "Underlying network lookup failed: ${it.javaClass.simpleName}") }
+    }
+
+    private fun monitorNetworks() = synchronized(resourceLock) {
+        check(!closed)
+        val manager = service.getSystemService(android.net.ConnectivityManager::class.java)
+        val callback = object : android.net.ConnectivityManager.NetworkCallback() {
+            override fun onAvailable(network: android.net.Network) { if (!closed) setUnderlyingNetwork() }
+            override fun onLost(network: android.net.Network) { if (!closed) setUnderlyingNetwork() }
+            override fun onCapabilitiesChanged(network: android.net.Network, caps: android.net.NetworkCapabilities) {
+                if (!closed) setUnderlyingNetwork()
+            }
+        }
+        manager.registerNetworkCallback(android.net.NetworkRequest.Builder()
+            .addCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET)
+            .addCapability(android.net.NetworkCapabilities.NET_CAPABILITY_NOT_VPN).build(), callback)
+        networkCallback = callback
     }
 
     private fun launch(binary: String, arguments: List<String>): Process {
@@ -235,6 +256,10 @@ class XrayRuntime(private val service: VpnService) {
     fun close(): Unit = synchronized(resourceLock) {
         val hadResources = core != null || tun2socks != null || tun != null
         closed = true
+        networkCallback?.let { callback ->
+            runCatching { service.getSystemService(android.net.ConnectivityManager::class.java).unregisterNetworkCallback(callback) }
+        }
+        networkCallback = null
         watcher?.cancel()
         watcher = null
         terminate(tun2socks)

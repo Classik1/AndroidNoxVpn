@@ -19,6 +19,8 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
 import app.nox.vpn.feature.main.*
 
 class MainActivity : ComponentActivity() {
@@ -29,6 +31,18 @@ class MainActivity : ComponentActivity() {
             navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
         )
         val container = (application as NoxApplication).container
+        lifecycleScope.launch {
+            val update = try { ReleaseUpdater(this@MainActivity).checkAutomatic() }
+                catch (e: kotlinx.coroutines.CancellationException) { throw e }
+                catch (_: Exception) { null }
+            if (update != null && !isFinishing) android.app.AlertDialog.Builder(this@MainActivity)
+                .setTitle(getString(R.string.update_available, update.version))
+                .setMessage(R.string.update_prompt)
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(R.string.tools_open) { _, _ ->
+                    startActivity(android.content.Intent(this@MainActivity, AppToolsActivity::class.java))
+                }.show()
+        }
         setContent {
             val factory = remember {
                 viewModelFactory { initializer {
@@ -70,7 +84,8 @@ class MainActivity : ComponentActivity() {
                 onDismissMessage = vm::dismissMessage, onTheme = vm::selectTheme,
                 onCoreSettingsChange = vm::updateCoreSettings, onResetCoreSettings = vm::resetCoreSettings,
                 onOpenProfile = vm::openProfile, onRefreshServers = vm::refreshServers,
-                onLogoutProfile = vm::logoutProfile, onUseLocalMode = vm::useLocalMode)
+                 onLogoutProfile = vm::logoutProfile, onUseLocalMode = vm::useLocalMode,
+                 onOpenTools = { startActivity(android.content.Intent(this, AppToolsActivity::class.java)) })
         }
     }
 }
